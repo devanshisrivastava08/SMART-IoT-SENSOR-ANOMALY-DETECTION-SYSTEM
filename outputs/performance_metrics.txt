@@ -1,0 +1,16 @@
+SMART IoT SENSOR ANOMALY DETECTION - MODEL PERFORMANCE
+========================================================
+Isolation Forest is unsupervised. Ground-truth labels are used only to measure performance in this simulated dataset.
+
+Cleaned records: 5000
+Contamination: 0.1038
+Accuracy: 0.9948
+Precision: 0.9750
+Recall: 0.9750
+F1-score: 0.9750
+
+Confusion Matrix (rows=True 0/1, columns=Predicted 0/1):
+[[4468, 13], [13, 506]]
+
+Model saved to: C:\Users\devan\OneDrive\Apps\New folder\Smart_IoT_Anomaly_Detection\models\anomaly_model.pkl
+Results saved to: C:\Users\devan\OneDrive\Apps\New folder\Smart_IoT_Anomaly_Detection\dataset\anomaly_results.csv
