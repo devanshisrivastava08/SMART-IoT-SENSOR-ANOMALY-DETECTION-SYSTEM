@@ -7,3 +7,7 @@ __pycache__/
 .env
 .DS_Store
 /sensor_data.csv
+*.mp4
+!assets/demo_traffic.mp4
+*.avi
+*.mov
