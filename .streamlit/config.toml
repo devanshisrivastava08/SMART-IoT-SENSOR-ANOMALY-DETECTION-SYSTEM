@@ -1,9 +1,16 @@
 [server]
 headless = true
 enableXsrfProtection = true
+enableCORS = false
+enableWebsocketCompression = true
+maxUploadSize = 200
 
 [browser]
 gatherUsageStats = false
 
 [theme]
 base = "dark"
+primaryColor = "#60A5FA"
+backgroundColor = "#070B14"
+secondaryBackgroundColor = "#101827"
+textColor = "#F8FAFC"

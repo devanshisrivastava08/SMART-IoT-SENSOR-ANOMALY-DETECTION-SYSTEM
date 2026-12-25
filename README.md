@@ -45,6 +45,18 @@ streamlit run app.py
 The first run downloads the selected YOLO model automatically. `yolo11n.pt` is the faster
 default; `yolo11s.pt` is more accurate but uses more memory and compute.
 
+## Streamlit Community Cloud deployment
+
+1. Open [Streamlit Community Cloud](https://share.streamlit.io/).
+2. Sign in with GitHub.
+3. Select **Deploy an app**.
+4. Choose this repository, the `main` branch and `app.py`.
+5. Use Python 3.12 from `runtime.txt`.
+6. Deploy and wait for dependencies and the YOLO model to finish loading.
+
+The demo preview and demo video work on Streamlit Cloud. Webcam access depends on browser
+and host camera support; uploaded traffic videos work in cloud deployments.
+
 ## How to use
 
 1. Open the Streamlit app.

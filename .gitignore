@@ -12,3 +12,4 @@ __pycache__/
 *.avi
 *.mov
 *.pt
+*.tmp
