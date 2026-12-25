@@ -11,3 +11,4 @@ __pycache__/
 !assets/demo_traffic.mp4
 *.avi
 *.mov
+*.pt
