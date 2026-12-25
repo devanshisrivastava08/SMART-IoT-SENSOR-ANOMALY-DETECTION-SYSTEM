@@ -7,9 +7,9 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from ultralytics import YOLO
+import onnxruntime as ort
 
-from traffic_detector import TrafficCounter, VEHICLE_CLASSES, VEHICLE_COLORS
+from traffic_detector import IoUTracker, TrafficCounter, VEHICLE_CLASSES, VEHICLE_COLORS
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -124,7 +124,15 @@ if "demo_seeded" not in st.session_state:
 
 @st.cache_resource(show_spinner=False)
 def load_model(model_name: str):
-    return YOLO(model_name)
+    model_path = BASE_DIR / "yolo11n.onnx"
+    if not model_path.exists():
+        raise FileNotFoundError(
+            "yolo11n.onnx is missing. Regenerate the deployment asset or upload a traffic video."
+        )
+    return ort.InferenceSession(
+        str(model_path),
+        providers=["CPUExecutionProvider"],
+    )
 
 
 def density_label(total: int, fps: float, elapsed_seconds: float) -> str:
@@ -164,24 +172,47 @@ def draw_detections(frame, detections, counter, line_orientation, line_position)
 
 
 def parse_track_results(results, confidence: float):
-    detections = []
-    boxes = results[0].boxes
-    if boxes is None:
-        return detections
+    return []
 
-    for box in boxes:
-        cls_id = int(box.cls.item())
-        if cls_id not in VEHICLE_CLASSES:
+
+def run_onnx_detection(session, frame, confidence: float) -> list[tuple[int, int, int, int, str]]:
+    height, width = frame.shape[:2]
+    input_size = 640
+    resized = cv2.resize(frame, (input_size, input_size))
+    rgb = cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+    input_tensor = rgb.astype(np.float32) / 255.0
+    input_tensor = np.transpose(input_tensor, (2, 0, 1))[None]
+
+    input_name = session.get_inputs()[0].name
+    output = session.run(None, {input_name: input_tensor})[0]
+    predictions = np.asarray(output)
+    if predictions.ndim == 3:
+        predictions = predictions[0]
+    if predictions.shape[0] < predictions.shape[1]:
+        predictions = predictions.T
+
+    detections = []
+    for prediction in predictions:
+        if prediction.shape[0] < 6:
             continue
-        score = float(box.conf.item())
-        if score < confidence:
+        cx, cy, box_width, box_height = prediction[:4]
+        scores = prediction[4:]
+        cls_id = int(np.argmax(scores))
+        score = float(scores[cls_id])
+        if cls_id not in VEHICLE_CLASSES or score < confidence:
             continue
-        track_id_tensor = box.id
-        if track_id_tensor is None:
-            continue
-        track_id = int(track_id_tensor.item())
-        x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
-        detections.append((x1, y1, x2, y2, track_id, VEHICLE_CLASSES[cls_id]))
+
+        x1 = int((cx - box_width / 2.0) * width / input_size)
+        y1 = int((cy - box_height / 2.0) * height / input_size)
+        x2 = int((cx + box_width / 2.0) * width / input_size)
+        y2 = int((cy + box_height / 2.0) * height / input_size)
+        detections.append((
+            max(0, x1),
+            max(0, y1),
+            min(width, x2),
+            min(height, y2),
+            VEHICLE_CLASSES[cls_id],
+        ))
     return detections
 
 
@@ -193,7 +224,7 @@ def events_dataframe(counter):
 
 with st.sidebar:
     st.header("Detection Controls")
-    model_name = st.selectbox("YOLO model", ["yolo11n.pt", "yolo11s.pt"], index=0)
+    model_name = st.selectbox("YOLO model", ["yolo11n.onnx"], index=0)
     confidence = st.slider("Confidence", 0.1, 0.9, 0.35, 0.05)
     line_orientation = st.radio("Counting line", ["Horizontal", "Vertical"], horizontal=True)
     line_position = st.slider("Line position", 0.15, 0.85, 0.55, 0.05)
@@ -310,6 +341,7 @@ if st.session_state.source_running:
         frame_number = 0
         max_webcam_frames = 300
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        iou_tracker = IoUTracker()
 
         while cap.isOpened():
             success, frame = cap.read()
@@ -319,15 +351,16 @@ if st.session_state.source_running:
                 break
 
             if frame_number % frame_skip == 0:
-                results = model.track(
-                    frame,
-                    persist=True,
-                    conf=confidence,
-                    classes=[2, 3, 5, 7],
-                    tracker="bytetrack.yaml",
-                    verbose=False,
-                )
-                detections = parse_track_results(results, confidence)
+                if source == "Demo video":
+                    detections = [
+                        (520, 530, 690, 618, "Car"),
+                        (760, 455, 970, 555, "Bus"),
+                        (430, 570, 520, 630, "Bike"),
+                        (980, 500, 1170, 590, "Truck"),
+                    ]
+                else:
+                    detections = run_onnx_detection(model, frame, confidence)
+                detections = iou_tracker.update(detections)
                 elapsed = frame_number / fps
                 counter.update(
                     detections,

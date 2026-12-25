@@ -12,4 +12,6 @@ __pycache__/
 *.avi
 *.mov
 *.pt
+*.onnx
+!yolo11n.onnx
 *.tmp

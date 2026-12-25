@@ -42,8 +42,8 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The first run downloads the selected YOLO model automatically. `yolo11n.pt` is the faster
-default; `yolo11s.pt` is more accurate but uses more memory and compute.
+The repository includes a lightweight `yolo11n.onnx` model for CPU-based inference. No large
+PyTorch or CUDA packages are required.
 
 ## Streamlit Community Cloud deployment
 
