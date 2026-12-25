@@ -17,6 +17,22 @@ METRICS_PATH = BASE_DIR / "outputs" / "performance_metrics.txt"
 MODEL_PATH = BASE_DIR / "models" / "anomaly_model.pkl"
 
 
+@st.cache_resource(show_spinner=False)
+def ensure_project_artifacts() -> None:
+    """Create training artifacts automatically when deploying a clean repository."""
+    if not SOURCE_DATASET_PATH.exists():
+        from generate_data import generate_sensor_data
+
+        SOURCE_DATASET_PATH.parent.mkdir(parents=True, exist_ok=True)
+        generate_sensor_data().to_csv(SOURCE_DATASET_PATH, index=False)
+
+    if not DATASET_PATH.exists() or not MODEL_PATH.exists() or not METRICS_PATH.exists():
+        from train_model import train_and_evaluate
+
+        source_data = pd.read_csv(SOURCE_DATASET_PATH)
+        train_and_evaluate(source_data)
+
+
 def load_results() -> pd.DataFrame:
     if not DATASET_PATH.exists():
         return pd.DataFrame()
@@ -284,6 +300,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+ensure_project_artifacts()
+
 if "live_history" not in st.session_state:
     st.session_state.live_history = pd.DataFrame(
         columns=["Timestamp", "Temperature", "Humidity", "Vibration",
@@ -444,7 +462,7 @@ if page == "Dashboard Overview":
         normal_map = map_data[map_data["Status"] == "Normal"]
         anomaly_map = map_data[map_data["Status"] == "Anomaly"]
         device_map = go.Figure()
-        device_map.add_trace(go.Scattermap(
+        device_map.add_trace(go.Scattermapbox(
             lat=normal_map["lat"],
             lon=normal_map["lon"],
             mode="markers",
@@ -453,7 +471,7 @@ if page == "Dashboard Overview":
             customdata=normal_map[["Device", "City"]],
             hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}<br>Status: Normal<extra></extra>",
         ))
-        device_map.add_trace(go.Scattermap(
+        device_map.add_trace(go.Scattermapbox(
             lat=anomaly_map["lat"],
             lon=anomaly_map["lon"],
             mode="markers",
@@ -466,7 +484,7 @@ if page == "Dashboard Overview":
             height=430,
             margin={"l": 0, "r": 0, "t": 8, "b": 0},
             paper_bgcolor="rgba(8,13,24,0)",
-            map={
+            mapbox={
                 "style": "open-street-map",
                 "center": {"lat": 20.5937, "lon": 78.9629},
                 "zoom": 3.25,
@@ -578,7 +596,7 @@ elif page == "Live Monitoring":
             st.session_state.live_history["Predicted_Status"] == "Anomaly"
         ].tail(100)
 
-        live_map.add_trace(go.Scattermap(
+        live_map.add_trace(go.Scattermapbox(
             lat=live_normal["Latitude"],
             lon=live_normal["Longitude"],
             mode="markers",
@@ -587,7 +605,7 @@ elif page == "Live Monitoring":
             customdata=live_normal[["Device", "City", "Timestamp"]],
             hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]}<br>%{customdata[2]}<br>Normal<extra></extra>",
         ))
-        live_map.add_trace(go.Scattermap(
+        live_map.add_trace(go.Scattermapbox(
             lat=live_anomaly["Latitude"],
             lon=live_anomaly["Longitude"],
             mode="markers",
@@ -600,7 +618,7 @@ elif page == "Live Monitoring":
             height=360,
             margin={"l": 0, "r": 0, "t": 8, "b": 0},
             paper_bgcolor="rgba(8,13,24,0)",
-            map={
+            mapbox={
                 "style": "open-street-map",
                 "center": {"lat": 20.5937, "lon": 78.9629},
                 "zoom": 3.25,

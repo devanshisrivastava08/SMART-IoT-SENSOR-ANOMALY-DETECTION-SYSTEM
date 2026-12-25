@@ -131,20 +131,32 @@ industrial standards.
 - Filtered dataset explorer with CSV download
 - Accuracy, precision, recall, F1-score and confusion matrix
 
-## 11. NASA bearing dataset extension
+## 11. Streamlit Cloud deployment
+
+Use these settings when deploying the repository:
+
+- Main file: `app.py`
+- Python version: `3.12`
+- Packages: installed automatically from `requirements.txt`
+
+The repository includes generated datasets, a trained model and deployment configuration.
+If an artifact is missing after an incomplete deployment, the app creates it automatically
+from the bundled simulated dataset.
+
+## 12. NASA bearing dataset extension
 
 A NASA IMS bearing dataset can be added later for vibration-based bearing fault detection.
 Its local format must be inspected before processing; it may contain raw vibration channels
 rather than temperature and humidity columns. No NASA data is assumed or fabricated in this
 project. The current system continues to work with the complete simulated dataset.
 
-## 12. Limitations and future scope
+## 13. Limitations and future scope
 
 Limitations include simulated sensor quality, a fixed contamination estimate and offline analysis.
 Future work can add MQTT or HTTP hardware ingestion, sensor calibration, model drift monitoring,
 database storage, authentication, edge deployment and real-time notifications.
 
-## 13. ECE and IoT relevance
+## 14. ECE and IoT relevance
 
 The project connects sensor conditioning and IoT acquisition concepts to cloud-style data
 processing and machine learning. It can be presented as an academic pipeline for condition

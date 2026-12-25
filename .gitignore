@@ -1,4 +1,5 @@
 venv/
+deploy_venv/
 .venv/
 __pycache__/
 *.py[cod]

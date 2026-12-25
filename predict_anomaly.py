@@ -49,7 +49,25 @@ def predict_reading(
             "Run 'python train_model.py' first."
         )
 
-    model = joblib.load(model_path)
+    try:
+        model = joblib.load(model_path)
+    except (OSError, EOFError, ValueError, AttributeError, ModuleNotFoundError):
+        # Some platforms create or restore different package versions.
+        # Rebuild the model from the bundled simulated dataset instead of failing.
+        try:
+            from train_model import DATASET_PATH, train_and_evaluate
+
+            if not DATASET_PATH.exists():
+                raise FileNotFoundError(
+                    f"Training dataset not found at {DATASET_PATH}. "
+                    "Run 'python generate_data.py' first."
+                )
+            train_and_evaluate(pd.read_csv(DATASET_PATH))
+            model = joblib.load(model_path)
+        except (OSError, EOFError, ValueError, AttributeError, ModuleNotFoundError) as exc:
+            raise RuntimeError(
+                f"The trained model could not be loaded or rebuilt: {exc}"
+            ) from exc
     frame = pd.DataFrame([{
         "Temperature": float(temperature),
         "Humidity": float(humidity),
