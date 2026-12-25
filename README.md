@@ -47,6 +47,8 @@ default; `yolo11s.pt` is more accurate but uses more memory and compute.
 
 ## Streamlit Community Cloud deployment
 
+**Live app:** https://world-wide-app-6jby8m94u8ghz43zceckwx.streamlit.app/
+
 1. Open [Streamlit Community Cloud](https://share.streamlit.io/).
 2. Sign in with GitHub.
 3. Select **Deploy an app**.
