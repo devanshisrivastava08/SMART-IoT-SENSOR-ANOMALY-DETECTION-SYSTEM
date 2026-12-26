@@ -1,6 +1,11 @@
 venv/
 deploy_venv/
 .venv/
+.rfvenv/
+*.keras
+*.joblib
+models/rf_modulation/
+outputs/rf_modulation/
 __pycache__/
 *.py[cod]
 .streamlit/secrets.toml
