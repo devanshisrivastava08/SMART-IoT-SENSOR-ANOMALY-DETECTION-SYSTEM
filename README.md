@@ -4,6 +4,16 @@ Interactive Streamlit dashboard for RF I/Q signal visualization and digital modu
 classification. The public deployment uses synthetic AWGN-generated signals and supports
 BPSK, QPSK, 8PSK and 16-QAM.
 
+## Live deployment
+
+Open the deployed application:
+
+**https://devanshisrivastava08-real-time-vehicle-detection-and-app-m2uqxo.streamlit.app/**
+
+GitHub repository:
+
+**https://github.com/devanshisrivastava08/Real-Time-Vehicle-Detection-and-Counting**
+
 ## Features
 
 - Modulation scheme selection
@@ -28,11 +38,7 @@ streamlit run app.py
 
 ## Streamlit deployment
 
-1. Push this repository to GitHub.
-2. Open Streamlit Community Cloud.
-3. Select the repository and `main` branch.
-4. Set the main file to `app.py`.
-5. Use Python 3.12.
+The deployed application is hosted on Streamlit Community Cloud.
 
 The cloud runtime is intentionally lightweight and does not require TensorFlow or a large
 downloaded model. Training utilities remain available locally in `train_rf.py`.
